@@ -130,18 +130,8 @@ credentials") — stated here rather than implied or papered over.
 
 ## Known issues
 
-`npm audit --omit=dev` currently reports one high-severity advisory, `zod`
-(`GHSA-mrhx-c7xc-m3w5`, memory exhaustion on oversized constrained
-collections), reached only through `expo`'s own bundled `@expo/cli` build
-tooling (the nested zod 3.25.76 copy) and never shipped in the app bundle.
-No zod 3.x release has a fix, and `npm audit fix --force` "fixes" it only by
-downgrading `expo`, which would be a much larger regression. It is narrowly
-allowlisted in `scripts/check-npm-audit.mjs` until 2026-11-07, after which
-the check fails outright until a human renews it (if still unfixed upstream)
-or removes it (if `@expo/cli` moved to a patched zod). The script runs the real
-audit and fails on anything else at/above `--audit-level=high`, so a new
-high/critical finding still blocks CI. The moderate `decode-uri-component`
-and `uuid` findings that earlier SDKs carried are gone with SDK 58.
+CI runs `node scripts/check-npm-audit.mjs`, which fails on any high or critical
+advisory in a production dependency. Its allowlist is empty.
 
 **No branch protection on `main`.** GitHub's branch API reports `main` as
 `"protected": false` — there is no branch protection rule at all, so none

@@ -27,37 +27,6 @@ import { execFileSync } from "node:child_process";
 
 /** @type {{ id: string, package: string, expires: string, reason: string }[]} */
 const ALLOWLIST = [
-  {
-    id: "GHSA-mrhx-c7xc-m3w5",
-    package: "zod",
-    expires: "2026-11-07",
-    reason:
-      "Zod memory exhaustion on oversized constrained collections (high). " +
-      "The flagged copy is zod 3.25.76 nested under @expo/cli " +
-      "(node_modules/@expo/cli/node_modules/zod), which Expo's own CLI uses " +
-      "for build/dev tooling, so it is never part of the app bundle. The " +
-      "app's own lint tooling resolves a separate zod 4.x; this 3.x copy " +
-      "cannot be fixed: no 3.x release carries a fix (3.25.76 is the " +
-      "latest) and npm audit only offers a downgrade of expo. Re-check " +
-      "before the expiry date: drop this entry once @expo/cli moves to a " +
-      "patched zod, otherwise re-confirm and renew.",
-  },
-  {
-    id: "GHSA-vfj7-8cjw-p6xm",
-    package: "braces",
-    expires: "2026-11-15",
-    reason:
-      "Stack-exhaustion DoS in braces (recursive AST walkers lack depth " +
-      "guards, so deeply nested brace patterns crash the process), high " +
-      "severity (CVSS 8.7). Reached only transitively through micromatch " +
-      "from build/test tooling (metro, jest, @expo/cli, react-native's " +
-      "CLI plugin) that runs on developer machines and CI against " +
-      "repo-controlled glob patterns — never in the app bundle a device " +
-      "runs. No patched braces release exists (3.0.3 is the latest, and " +
-      "the advisory lists no fixed version), so there is nothing to " +
-      "upgrade to. Re-check before the expiry date: renew if still " +
-      "unfixed upstream, drop this entry the moment a real fix ships.",
-  },
 ];
 
 function todayUtc() {
