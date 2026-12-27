@@ -177,3 +177,32 @@ app/                          expo-router routes
     targets/[targetId]/incidents/[incidentId] incident detail (push deep-link target)
 lib/                          API client, auth, push, and data-loading logic (framework-agnostic, unit-tested)
 ```
+
+## Releasing
+
+Releases are signed by `.github/workflows/release.yml`. It needs a PKCS12
+keystore with the alias `release`, stored in two repository secrets. Create it
+once, outside the repository:
+
+```bash
+keytool -genkeypair -keystore release.p12 -storetype PKCS12 -alias release \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Your Name"
+base64 -w0 release.p12 | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD
+```
+
+Keep a backup of the keystore and its password: without them, installed copies
+of the app cannot be updated.
+
+Run the workflow by hand from the Actions tab to build, sign and test without
+publishing. To release, push a tag `vX.Y.Z` (or `vX.Y.Z-rc.N`) on a commit of
+`main` after CI has passed there. The version name and code come from the tag.
+The GitHub Release holds the signed APK and AAB with checksums and build
+provenance:
+
+```bash
+gh attestation verify <file>.apk --repo <owner>/<repository>
+```
+
+Push notifications need your own Firebase configuration, which this build does
+not include.
